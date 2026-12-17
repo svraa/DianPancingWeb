@@ -88,7 +88,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
   }
 
   const cartCount = user?.cartCount ?? 0;
-  const cartBadgeLabel = cartCount > 9 ? "9+" : String(cartCount);
+  const cartBadgeLabel = cartCount > 99 ? "99+" : String(cartCount);
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0B2A3C] text-white shadow-md">
@@ -174,10 +174,10 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                 : "bg-white/10 text-slate-100 hover:bg-white/20"
             }`}
           >
-            <ShoppingCart className="h-5 w-5" />
+            <ShoppingCart className="h-5 w-5 shrink-0" />
             <span
               data-testid="cart-badge"
-              className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F7941D] px-1 text-[10px] font-extrabold leading-none text-white shadow-sm ring-2 ring-[#0B2A3C]"
+              className="pointer-events-none absolute -right-1.5 -top-1.5 z-10 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F7941D] px-1 text-[9.5px] font-extrabold leading-none tracking-tight text-white shadow-sm ring-2 ring-[#0B2A3C]"
             >
               {cartBadgeLabel}
             </span>

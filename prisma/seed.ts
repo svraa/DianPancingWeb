@@ -262,20 +262,6 @@ async function main() {
       deskripsiKategori: "Joran baitcasting premium untuk predator",
     },
     {
-      idProduk: "PR011",
-      idKategori: "KT011",
-      namaProduk: "Popper Laut 11cm 32gr",
-      kategori: "Umpan Buatan",
-      harga: 85000,
-      stok: 19,
-      deskripsiProduk:
-        "Topwater popper dengan cekungan mulut dalam untuk cipratan air nyaring yang memancing sambaran GT dan tenggiri.",
-      gambar: "/images/produk-umpan-buatan.svg",
-      jenisAlat: null,
-      jenisUmpan: "Topwater Popper 11cm",
-      deskripsiKategori: "Umpan permukaan untuk mancing laut dan karang",
-    },
-    {
       idProduk: "PR012",
       idKategori: "KT012",
       namaProduk: "Soft Lure Udang Glow 5pcs",
@@ -332,20 +318,6 @@ async function main() {
       deskripsiKategori: "Umpan lomba racikan UMKM ber-HAKI",
     },
     {
-      idProduk: "PR016",
-      idKategori: "KT016",
-      namaProduk: "Essen Oplosan Tombro & Mas 30ml",
-      kategori: "Umpan Racikan UMKM",
-      harga: 45000,
-      stok: 9,
-      deskripsiProduk:
-        "Essen tetes konsentrat racikan pengrajin umpan Solo untuk meningkatkan daya pikat umpan putih atau pelet saat cuaca mendung.",
-      gambar: "/images/produk-umpan-umkm.svg",
-      jenisAlat: null,
-      jenisUmpan: "Essen Oplosan 30ml",
-      deskripsiKategori: "Penambah aroma umpan racikan lokal",
-    },
-    {
       idProduk: "PR017",
       idKategori: "KT017",
       namaProduk: "Kotak Umpan 2 Sisi Waterproof",
@@ -358,20 +330,6 @@ async function main() {
       jenisAlat: "Kotak Tackle Waterproof",
       jenisUmpan: null,
       deskripsiKategori: "Kotak organizer umpan dan aksesoris",
-    },
-    {
-      idProduk: "PR018",
-      idKategori: "KT018",
-      namaProduk: "Tang Split Ring & Hook Remover Baja",
-      kategori: "Aksesoris",
-      harga: 89000,
-      stok: 16,
-      deskripsiProduk:
-        "Tang serbaguna stainless steel anti karat lengkap dengan pemotong senar PE, pembuka split ring, dan sarung pengait pinggang.",
-      gambar: "/images/produk-aksesoris.svg",
-      jenisAlat: "Tang Pancing Stainless",
-      jenisUmpan: null,
-      deskripsiKategori: "Alat bantu lepas kail dan pasang lure",
     },
     {
       idProduk: "PR019",
@@ -660,7 +618,7 @@ async function main() {
       idFormOrder: "ORD004",
       idPelanggan: "PL004",
       tanggalPemesanan: daysFromNow(-1),
-      totalBayar: 525000,
+      totalBayar: 440000,
       statusPesanan: "Menunggu Pembayaran",
       virtualAccount: "8801081234567804",
       alamatPengiriman: "Jl. Veteran No. 88, Pasar Kliwon, Surakarta",
@@ -668,7 +626,6 @@ async function main() {
       idFormRedeem: null,
       items: [
         { idProduk: "PR007", qty: 1, subtotal: 420000, custom: null },
-        { idProduk: "PR011", qty: 1, subtotal: 85000, custom: null },
       ],
     },
     {

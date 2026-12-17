@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { resolveProductImage } from "@/lib/product-image";
+import { hasVerifiedProductPhoto } from "@/lib/product-image-server";
 import { formatRupiah, formatTanggalIndonesia } from "@/lib/format";
 import { formatVoucherBenefit } from "@/lib/shop";
 
@@ -295,7 +296,9 @@ export async function POST(request: Request) {
     const dbProducts = await prisma.produkAlatPancing.findMany({
       orderBy: { harga: "asc" },
     });
-    const catalog: ChatProductRef[] = dbProducts.map((p) => ({
+    const catalog: ChatProductRef[] = dbProducts
+      .filter((p) => hasVerifiedProductPhoto(p.gambar))
+      .map((p) => ({
       idProduk: p.idProduk,
       namaProduk: p.namaProduk,
       kategori: p.kategori,

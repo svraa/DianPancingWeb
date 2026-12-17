@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasVerifiedProductPhoto } from "@/lib/product-image-server";
 import { AffiliatorClient } from "@/components/affiliator/AffiliatorClient";
 
 export const dynamic = "force-dynamic";
@@ -44,10 +45,15 @@ export default async function AffiliatorPage() {
         namaProduk: true,
         harga: true,
         kategori: true,
+        gambar: true,
       },
       orderBy: { namaProduk: "asc" },
     }),
   ]);
+
+  const verifiedProducts = products.filter((p) =>
+    hasVerifiedProductPhoto(p.gambar)
+  );
 
   const aff = pendaftaran?.affiliator ?? null;
 
@@ -86,7 +92,12 @@ export default async function AffiliatorPage() {
               }))
             : []
         }
-        productOptions={products}
+        productOptions={verifiedProducts.map(({ idProduk, namaProduk, harga, kategori }) => ({
+          idProduk,
+          namaProduk,
+          harga,
+          kategori,
+        }))}
       />
     </div>
   );

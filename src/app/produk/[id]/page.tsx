@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { formatRupiah, formatTanggalIndonesia } from "@/lib/format";
 import { ProductImage } from "@/components/produk/ProductImage";
 import { ProductDetailPurchase } from "@/components/produk/ProductDetailPurchase";
+import { hasVerifiedProductPhoto } from "@/lib/product-image-server";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function ProdukDetailPage({
     },
   });
 
-  if (!produk) {
+  if (!produk || !hasVerifiedProductPhoto(produk.gambar)) {
     notFound();
   }
 

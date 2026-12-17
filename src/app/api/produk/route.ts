@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { hasVerifiedProductPhoto } from "@/lib/product-image-server";
 
 export async function GET(request: Request) {
   try {
@@ -28,7 +29,9 @@ export async function GET(request: Request) {
       },
     });
 
-    const mapped = products.map((p) => {
+    const mapped = products
+      .filter((p) => hasVerifiedProductPhoto(p.gambar))
+      .map((p) => {
       const totalUlasan = p.reviews.length;
       const avgRating =
         totalUlasan > 0

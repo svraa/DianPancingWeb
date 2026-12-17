@@ -6,6 +6,7 @@ import { formatRupiah } from "@/lib/format";
 import { KATEGORI_LIST } from "@/lib/shop";
 import { ProductImage } from "@/components/produk/ProductImage";
 import { AddToCartButton } from "@/components/produk/AddToCartButton";
+import { hasVerifiedProductPhoto } from "@/lib/product-image-server";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,9 @@ export default async function ProdukCatalogPage({
     },
   });
 
-  const products = rawProducts.map((p) => {
+  const products = rawProducts
+    .filter((p) => hasVerifiedProductPhoto(p.gambar))
+    .map((p) => {
     const totalUlasan = p.reviews.length;
     const avgRating =
       totalUlasan > 0

@@ -20,6 +20,7 @@ import { formatRupiah, formatTanggalIndonesia } from "@/lib/format";
 import { ProductImage } from "@/components/produk/ProductImage";
 import { MascotFish } from "@/components/MascotFish";
 import { HomeVoucherSection } from "@/components/voucher/HomeVoucherSection";
+import { hasVerifiedProductPhoto } from "@/lib/product-image-server";
 
 export const dynamic = "force-dynamic";
 
@@ -118,8 +119,12 @@ export default async function HomePage() {
     alreadyRedeemed: redeemedSet.has(v.idVoucher),
   }));
 
+  const verifiedProducts = allProducts.filter((p) =>
+    hasVerifiedProductPhoto(p.gambar)
+  );
+
   // Urutkan produk terlaris berdasarkan total terjual lalu jumlah ulasan
-  const bestSellingProducts = [...allProducts]
+  const bestSellingProducts = [...verifiedProducts]
     .map((p) => {
       const totalTerjual = p.detailOrders.reduce((sum, d) => sum + d.qty, 0);
       const totalUlasan = p.reviews.length;
@@ -190,7 +195,7 @@ export default async function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#B8DCE6]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#F7941D]" />
-                {allProducts.length} Produk Siap Kirim
+                {verifiedProducts.length} Produk Siap Kirim
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#F7941D]" />
@@ -314,31 +319,35 @@ export default async function HomePage() {
 
         {/* 4. BANNER REKOMENDASI AI */}
         <section aria-label="Rekomendasi AI">
-          <div className="flex flex-col items-start justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E6B7B] to-[#0B2A3C] p-6 text-white shadow-md md:flex-row md:items-center md:gap-6 md:p-8">
-            <div className="flex min-w-0 flex-1 items-start gap-4">
+          <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E6B7B] to-[#0B2A3C] p-6 text-white shadow-md sm:p-8">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-start sm:gap-5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F7941D] text-white shadow">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <div className="min-w-0 flex-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#9AD3DF]">
-                  Asisten Pemancing Pintar
-                </span>
-                <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">
-                  Bingung pilih alat? Dapatkan Rekomendasi AI
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-200">
-                  Jawab lokasi spot, target ikan, dan gaya mancing Anda untuk
-                  mendapatkan rekomendasi joran, reel, dan umpan yang pas.
-                </p>
+
+              <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#9AD3DF]">
+                    Asisten Pemancing Pintar
+                  </span>
+                  <h2 className="mt-1 text-xl font-extrabold leading-snug sm:text-2xl">
+                    Bingung pilih alat? Dapatkan Rekomendasi AI
+                  </h2>
+                  <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-200">
+                    Jawab lokasi spot, target ikan, dan gaya mancing Anda untuk
+                    mendapatkan rekomendasi joran, reel, dan umpan yang pas.
+                  </p>
+                </div>
+
+                <Link
+                  href="/rekomendasi"
+                  className="inline-flex min-h-[44px] w-auto shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F7941D] px-5 py-3 text-sm font-bold text-white shadow transition hover:bg-[#E0800E]"
+                >
+                  Coba Rekomendasi
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
-            <Link
-              href="/rekomendasi"
-              className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F7941D] px-5 py-3 text-sm font-bold text-white shadow transition hover:bg-[#E0800E] md:w-auto"
-            >
-              Coba Rekomendasi
-              <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
         </section>
 
