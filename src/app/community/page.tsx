@@ -11,8 +11,12 @@ export const metadata: Metadata = {
     "Feed diskusi pemancing, berbagi foto tangkapan, dan ruang chat komunitas regional.",
 };
 
-export default async function CommunityPage() {
-  const user = await getCurrentUser();
+export default async function CommunityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
+  const [params, user] = await Promise.all([searchParams, getCurrentUser()]);
 
   const [totalCount, posts, communities] = await Promise.all([
     prisma.postinganCommunity.count(),
@@ -54,6 +58,7 @@ export default async function CommunityPage() {
       konten: p.konten,
       foto: p.foto,
       tanggalPost: p.tanggalPost.toISOString(),
+      diubahPada: p.diubahPada ? p.diubahPada.toISOString() : null,
       jumlahLikes: p.jumlahLikes,
       authorName: p.pelanggan.namaLengkap,
       replyCount: p._count.replies,
@@ -76,11 +81,16 @@ export default async function CommunityPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
       <CommunityFeedClient
+        key={params.deleted === "1" ? "deleted" : "feed"}
         initialPosts={initialPosts}
         initialHasMore={initialPosts.length < totalCount}
         isLoggedIn={Boolean(user)}
+        currentUserId={user?.idPelanggan ?? null}
         userName={user?.namaLengkap ?? null}
         communities={communitySummaries}
+        initialNotice={
+          params.deleted === "1" ? "Postingan berhasil dihapus." : null
+        }
       />
     </div>
   );

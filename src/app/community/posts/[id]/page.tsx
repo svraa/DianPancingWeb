@@ -81,6 +81,7 @@ export default async function PostDetailPage({
           konten: post.konten,
           foto: post.foto,
           tanggalPost: post.tanggalPost.toISOString(),
+          diubahPada: post.diubahPada ? post.diubahPada.toISOString() : null,
           jumlahLikes: post.jumlahLikes,
           authorName: post.pelanggan.namaLengkap,
           replyCount: post.replies.length,

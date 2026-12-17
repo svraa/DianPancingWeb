@@ -14,9 +14,14 @@ import {
   Trash2,
   Check,
   X,
+  CheckCircle2,
 } from "lucide-react";
 import { formatWaktuIndonesia } from "@/lib/format";
 import type { FeedPostItem } from "@/components/community/CommunityFeedClient";
+import {
+  EditPostModal,
+  DeletePostModal,
+} from "@/components/community/PostManageModals";
 
 export interface ReplyItem {
   idFormReply: string;
@@ -59,6 +64,17 @@ export function PostDetailClient({
     useState<ReplyItem | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
+
+  // Post Edit & Delete states
+  const [editingPostOpen, setEditingPostOpen] = useState(false);
+  const [confirmDeletePostOpen, setConfirmDeletePostOpen] = useState(false);
+  const [deletingPost, setDeletingPost] = useState(false);
+  const [postNotice, setPostNotice] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const isPostOwner = Boolean(currentUserId && post.idPelanggan === currentUserId);
 
   async function handleLike() {
     if (!isLoggedIn) {
@@ -238,24 +254,115 @@ export function PostDetailClient({
     }
   }
 
+  async function handleConfirmDeletePost() {
+    if (deletingPost) return;
+    setDeletingPost(true);
+    setPostNotice(null);
+    try {
+      const res = await fetch(`/api/community/posts/${post.idPostingan}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPostNotice({
+          type: "error",
+          text: data.error || "Gagal menghapus postingan.",
+        });
+        setConfirmDeletePostOpen(false);
+        setDeletingPost(false);
+        return;
+      }
+      router.push("/community?deleted=1");
+    } catch {
+      setPostNotice({
+        type: "error",
+        text: "Koneksi bermasalah saat menghapus postingan.",
+      });
+      setConfirmDeletePostOpen(false);
+      setDeletingPost(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
+      {postNotice && (
+        <div
+          role={postNotice.type === "error" ? "alert" : "status"}
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${
+            postNotice.type === "success"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {postNotice.type === "success" ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0" />
+            )}
+            <span>{postNotice.text}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPostNotice(null)}
+            aria-label="Tutup notifikasi"
+            className="rounded-lg p-1 hover:bg-black/5"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Main Post Card */}
       <article className="rounded-2xl border border-[#D4E4EC] bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0B2A3C] text-sm font-extrabold text-[#F7941D]">
-            {post.authorName
-              .split(" ")
-              .slice(0, 2)
-              .map((w) => w[0]?.toUpperCase() ?? "")
-              .join("")}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0B2A3C] text-sm font-extrabold text-[#F7941D]">
+              {post.authorName
+                .split(" ")
+                .slice(0, 2)
+                .map((w) => w[0]?.toUpperCase() ?? "")
+                .join("")}
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[#0B2A3C]">{post.authorName}</p>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                <span>{formatWaktuIndonesia(post.tanggalPost)} WIB</span>
+                {post.diubahPada && (
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                    diedit ({formatWaktuIndonesia(post.diubahPada)} WIB)
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-bold text-[#0B2A3C]">{post.authorName}</p>
-            <p className="text-xs text-slate-500">
-              {formatWaktuIndonesia(post.tanggalPost)} WIB
-            </p>
-          </div>
+
+          {isPostOwner && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setPostNotice(null);
+                  setEditingPostOpen(true);
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#CBDCE4] px-3 py-1.5 text-xs font-semibold text-[#0E6B7B] transition hover:bg-[#EAF4F8]"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPostNotice(null);
+                  setConfirmDeletePostOpen(true);
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Hapus
+              </button>
+            </div>
+          )}
         </div>
 
         <h1 className="mt-4 text-xl font-extrabold text-[#0B2A3C] sm:text-2xl">
@@ -551,6 +658,31 @@ export function PostDetailClient({
             </div>
           </div>
         </div>
+      )}
+
+      {editingPostOpen && (
+        <EditPostModal
+          post={post}
+          onClose={() => setEditingPostOpen(false)}
+          onSaved={(updated) => {
+            setPost(updated);
+            setEditingPostOpen(false);
+            setPostNotice({
+              type: "success",
+              text: "Postingan berhasil diperbarui.",
+            });
+            router.refresh();
+          }}
+        />
+      )}
+
+      {confirmDeletePostOpen && (
+        <DeletePostModal
+          post={post}
+          deleting={deletingPost}
+          onCancel={() => setConfirmDeletePostOpen(false)}
+          onConfirm={handleConfirmDeletePost}
+        />
       )}
     </div>
   );

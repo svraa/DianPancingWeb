@@ -4,8 +4,11 @@ import { Pool } from "pg";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  prismaSchemaVersion: string | undefined;
   pgPool: Pool | undefined;
 };
+
+const SCHEMA_VERSION = "2026-12-17-posts-edited";
 
 function createPrismaClient() {
   const connectionString =
@@ -32,8 +35,13 @@ function createPrismaClient() {
   });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+export const prisma =
+  globalForPrisma.prismaSchemaVersion === SCHEMA_VERSION &&
+  globalForPrisma.prisma
+    ? globalForPrisma.prisma
+    : createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
+  globalForPrisma.prismaSchemaVersion = SCHEMA_VERSION;
 }

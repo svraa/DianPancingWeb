@@ -16,7 +16,13 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { error: "Data pembaruan keranjang tidak valid." },
+        { status: 400 }
+      );
+    }
 
     const existing = await prisma.keranjangItem.findUnique({
       where: { idKeranjangItem: id },
@@ -30,34 +36,56 @@ export async function PATCH(
       );
     }
 
-    const qty =
-      body?.qty !== undefined ? Number(body.qty) : existing.qty;
-    const dipilih =
-      typeof body?.dipilih === "boolean" ? body.dipilih : existing.dipilih;
-    const custom =
-      typeof body?.custom === "string"
-        ? body.custom.trim() || null
-        : existing.custom;
+    const updateData: {
+      qty?: number;
+      dipilih?: boolean;
+      custom?: string | null;
+    } = {};
 
-    if (!Number.isInteger(qty) || qty < 1) {
-      return NextResponse.json(
-        { error: "Jumlah item minimal 1." },
-        { status: 400 }
-      );
+    if (body.qty !== undefined) {
+      const qty = Number(body.qty);
+      if (!Number.isInteger(qty) || qty < 1) {
+        return NextResponse.json(
+          { error: "Jumlah item minimal 1." },
+          { status: 400 }
+        );
+      }
+      if (qty > existing.produk.stok) {
+        return NextResponse.json(
+          {
+            error: `Stok ${existing.produk.namaProduk} hanya tersisa ${existing.produk.stok} unit.`,
+          },
+          { status: 400 }
+        );
+      }
+      updateData.qty = qty;
     }
 
-    if (qty > existing.produk.stok) {
+    if (body.dipilih !== undefined) {
+      if (typeof body.dipilih !== "boolean") {
+        return NextResponse.json(
+          { error: "Status pilihan item tidak valid." },
+          { status: 400 }
+        );
+      }
+      updateData.dipilih = body.dipilih;
+    }
+
+    if (body.custom !== undefined) {
+      updateData.custom =
+        typeof body.custom === "string" ? body.custom.trim() || null : null;
+    }
+
+    if (Object.keys(updateData).length === 0) {
       return NextResponse.json(
-        {
-          error: `Stok ${existing.produk.namaProduk} hanya tersisa ${existing.produk.stok} unit.`,
-        },
+        { error: "Tidak ada perubahan yang dikirim." },
         { status: 400 }
       );
     }
 
     const updated = await prisma.keranjangItem.update({
       where: { idKeranjangItem: id },
-      data: { qty, dipilih, custom },
+      data: updateData,
       include: { produk: true },
     });
 

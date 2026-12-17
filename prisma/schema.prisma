@@ -178,13 +178,14 @@ model PersonalisasiRekomendasi {
 }
 
 model PostinganCommunity {
-  idPostingan String   @id
+  idPostingan String    @id
   idPelanggan String
   judul       String
   konten      String
   foto        String?
-  tanggalPost DateTime @default(now())
-  jumlahLikes Int      @default(0)
+  tanggalPost DateTime  @default(now())
+  diubahPada  DateTime?
+  jumlahLikes Int       @default(0)
 
   pelanggan Pelanggan            @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
   replies   FormReplyPostingan[]

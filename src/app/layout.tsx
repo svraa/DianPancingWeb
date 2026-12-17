@@ -54,7 +54,7 @@ export default async function RootLayout({
         <InteractiveWaterBg />
         <OnboardingModal />
         <SiteHeader user={headerUser} />
-        <main className="min-w-0 flex-1 pb-24 animate-fade-up sm:pb-20">{children}</main>
+        <main className="min-w-0 flex-1 pb-24 sm:pb-20">{children}</main>
         <SiteFooter />
         <FishieyChatbot />
       </body>

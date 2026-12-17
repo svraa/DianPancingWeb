@@ -11,6 +11,9 @@ import {
   ArrowRight,
   AlertCircle,
   Loader2,
+  Ticket,
+  ChevronRight,
+  X,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import {
@@ -59,6 +62,7 @@ export function KeranjangClient({
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
   const [bulkBusy, setBulkBusy] = useState(false);
   const [goingCheckout, setGoingCheckout] = useState(false);
+  const [voucherModalOpen, setVoucherModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<StoredVoucherSelection>({
     ongkirVoucherId: null,
@@ -152,29 +156,11 @@ export function KeranjangClient({
     writeStoredVoucherSelection(next);
   }
 
-  function reconcileSelectionWithSubtotal(nextSubtotal: number) {
-    const nextSel = { ...selection };
-    let changed = false;
-    if (nextSel.ongkirVoucherId) {
-      const ov = selectableVouchers.find(
-        (v) => v.idVoucher === nextSel.ongkirVoucherId
-      );
-      if (!ov || nextSubtotal < ov.minimalBelanja) {
-        nextSel.ongkirVoucherId = null;
-        changed = true;
-      }
-    }
-    if (nextSel.diskonVoucherId) {
-      const dv = selectableVouchers.find(
-        (v) => v.idVoucher === nextSel.diskonVoucherId
-      );
-      if (!dv || nextSubtotal < dv.minimalBelanja) {
-        nextSel.diskonVoucherId = null;
-        changed = true;
-      }
-    }
-    if (changed) {
-      updateVoucherSelection(nextSel);
+  function removeVoucher(type: "ONGKIR" | "DISKON") {
+    if (type === "ONGKIR") {
+      updateVoucherSelection({ ...selection, ongkirVoucherId: null });
+    } else {
+      updateVoucherSelection({ ...selection, diskonVoucherId: null });
     }
   }
 
@@ -208,23 +194,18 @@ export function KeranjangClient({
           body: JSON.stringify({ qty: nextQty }),
         })
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || "Gagal memperbarui jumlah.");
         return;
       }
-      setItems((prev) => {
-        const nextItems = prev.map((it) =>
+      setItems((prev) =>
+        prev.map((it) =>
           it.idKeranjangItem === item.idKeranjangItem
             ? { ...it, qty: nextQty }
             : it
-        );
-        const nextSubtotal = nextItems
-          .filter((it) => it.dipilih !== false)
-          .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
-        reconcileSelectionWithSubtotal(nextSubtotal);
-        return nextItems;
-      });
+        )
+      );
       router.refresh();
     } catch {
       setError("Koneksi bermasalah saat memperbarui keranjang.");
@@ -239,18 +220,13 @@ export function KeranjangClient({
     const nextChecked = !prevChecked;
 
     setError(null);
-    setItems((prev) => {
-      const nextItems = prev.map((it) =>
+    setItems((prev) =>
+      prev.map((it) =>
         it.idKeranjangItem === item.idKeranjangItem
           ? { ...it, dipilih: nextChecked }
           : it
-      );
-      const nextSubtotal = nextItems
-        .filter((it) => it.dipilih !== false)
-        .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
-      reconcileSelectionWithSubtotal(nextSubtotal);
-      return nextItems;
-    });
+      )
+    );
 
     setItemBusy(item.idKeranjangItem, true);
     try {
@@ -261,7 +237,7 @@ export function KeranjangClient({
           body: JSON.stringify({ dipilih: nextChecked }),
         })
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setItems((prev) =>
           prev.map((it) =>
@@ -294,14 +270,7 @@ export function KeranjangClient({
     );
 
     setError(null);
-    setItems((prev) => {
-      const nextItems = prev.map((it) => ({ ...it, dipilih: nextAll }));
-      const nextSubtotal = nextItems
-        .filter((it) => it.dipilih !== false)
-        .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
-      reconcileSelectionWithSubtotal(nextSubtotal);
-      return nextItems;
-    });
+    setItems((prev) => prev.map((it) => ({ ...it, dipilih: nextAll })));
 
     setBulkBusy(true);
     try {
@@ -312,7 +281,7 @@ export function KeranjangClient({
           body: JSON.stringify({ selectAll: nextAll }),
         })
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setItems((prev) =>
           prev.map((it) => ({
@@ -364,21 +333,14 @@ export function KeranjangClient({
           method: "DELETE",
         })
       );
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || "Gagal menghapus item.");
         return;
       }
-      setItems((prev) => {
-        const nextItems = prev.filter(
-          (it) => it.idKeranjangItem !== idKeranjangItem
-        );
-        const nextSubtotal = nextItems
-          .filter((it) => it.dipilih !== false)
-          .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
-        reconcileSelectionWithSubtotal(nextSubtotal);
-        return nextItems;
-      });
+      setItems((prev) =>
+        prev.filter((it) => it.idKeranjangItem !== idKeranjangItem)
+      );
       router.refresh();
     } catch {
       setError("Koneksi bermasalah saat menghapus item.");
@@ -566,15 +528,6 @@ export function KeranjangClient({
             );
           })}
         </div>
-
-        {/* Panel Pilih Voucher */}
-        <VoucherSelectorPanel
-          vouchers={selectableVouchers}
-          subtotalProduk={subtotal}
-          ongkir={ongkir}
-          selection={selection}
-          onChange={updateVoucherSelection}
-        />
       </div>
 
       {/* Sticky Summary */}
@@ -617,6 +570,90 @@ export function KeranjangClient({
             )}
           </dl>
 
+          {/* Baris Ringkas Pakai Voucher + Daftar Voucher Terpasang */}
+          <div className="mt-4 space-y-2.5 border-b border-slate-100 pb-4">
+            <button
+              type="button"
+              onClick={() => setVoucherModalOpen(true)}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#0E6B7B]/30 bg-[#F4FAFC] px-3.5 py-2.5 text-left transition hover:border-[#0E6B7B] hover:bg-[#EAF4F8]"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold text-[#0B2A3C]">
+                <Ticket className="h-4 w-4 shrink-0 text-[#F7941D]" />
+                Pakai Voucher
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0E6B7B]">
+                {(selectedOngkirVoucher ? 1 : 0) + (selectedDiskonVoucher ? 1 : 0) > 0
+                  ? `${(selectedOngkirVoucher ? 1 : 0) + (selectedDiskonVoucher ? 1 : 0)} terpasang`
+                  : "Pilih promo"}
+                <ChevronRight className="h-4 w-4" />
+              </span>
+            </button>
+
+            {(selectedOngkirVoucher || selectedDiskonVoucher) && (
+              <div className="space-y-1.5">
+                {selectedOngkirVoucher && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold text-[#0B2A3C]">
+                        {selectedOngkirVoucher.kodeVoucher}
+                      </p>
+                      <p
+                        className={
+                          ongkirCalc.eligible
+                            ? "font-semibold text-emerald-700"
+                            : "font-semibold text-amber-700"
+                        }
+                      >
+                        {ongkirCalc.eligible
+                          ? `Potongan ongkir -${formatRupiah(potonganOngkir)}`
+                          : ongkirCalc.reason || "Belum memenuhi minimal"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeVoucher("ONGKIR")}
+                      aria-label={`Lepas voucher ${selectedOngkirVoucher.kodeVoucher}`}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50"
+                    >
+                      <X className="h-3 w-3" />
+                      Lepas
+                    </button>
+                  </div>
+                )}
+
+                {selectedDiskonVoucher && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold text-[#0B2A3C]">
+                        {selectedDiskonVoucher.kodeVoucher}
+                      </p>
+                      <p
+                        className={
+                          diskonCalc.eligible
+                            ? "font-semibold text-emerald-700"
+                            : "font-semibold text-amber-700"
+                        }
+                      >
+                        {diskonCalc.eligible
+                          ? `Diskon -${formatRupiah(diskonVoucher)}`
+                          : diskonCalc.reason || "Belum memenuhi minimal"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeVoucher("DISKON")}
+                      aria-label={`Lepas voucher ${selectedDiskonVoucher.kodeVoucher}`}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50"
+                    >
+                      <X className="h-3 w-3" />
+                      Lepas
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="mt-4 flex items-center justify-between">
             <span className="text-sm font-semibold text-slate-600">
               Total
@@ -643,7 +680,7 @@ export function KeranjangClient({
 
           <button
             type="button"
-            disabled={goingCheckout}
+            disabled={goingCheckout || selectedItems.length === 0}
             onClick={handleProceedToCheckout}
             aria-disabled={selectedItems.length === 0}
             className={`mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold shadow-sm transition disabled:opacity-70 ${
@@ -665,6 +702,62 @@ export function KeranjangClient({
           </Link>
         </div>
       </aside>
+
+      {/* Modal / Drawer Pilih Voucher */}
+      {voucherModalOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0B2A3C]/65 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Modal Pilih Voucher"
+        >
+          <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#D4E4EC] bg-white shadow-2xl sm:rounded-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-[#0B2A3C] px-5 py-4 text-white">
+              <div className="flex items-center gap-2">
+                <Ticket className="h-5 w-5 text-[#F7941D]" />
+                <span className="text-base font-extrabold">
+                  Voucher Belanja Kamu
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVoucherModalOpen(false)}
+                aria-label="Tutup modal voucher"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 sm:p-6">
+              <VoucherSelectorPanel
+                embedded
+                vouchers={selectableVouchers}
+                subtotalProduk={subtotal}
+                ongkir={ongkir}
+                selection={selection}
+                onChange={updateVoucherSelection}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-[#F8FCFE] px-5 py-3.5">
+              <div className="text-xs text-slate-600">
+                Total hemat:{" "}
+                <strong className="text-emerald-700">
+                  {formatRupiah(diskonVoucher + potonganOngkir)}
+                </strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVoucherModalOpen(false)}
+                className="min-h-[40px] rounded-xl bg-[#0E6B7B] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#0B5663]"
+              >
+                Selesai
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

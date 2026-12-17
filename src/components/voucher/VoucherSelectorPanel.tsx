@@ -16,12 +16,14 @@ export function VoucherSelectorPanel({
   ongkir,
   selection,
   onChange,
+  embedded = false,
 }: {
   vouchers: SelectableVoucherItem[];
   subtotalProduk: number;
   ongkir: number;
   selection: StoredVoucherSelection;
   onChange: (next: StoredVoucherSelection) => void;
+  embedded?: boolean;
 }) {
   const [nowMs] = useState(() => Date.now());
 
@@ -182,7 +184,13 @@ export function VoucherSelectorPanel({
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-[#D4E4EC] bg-white p-5 shadow-sm sm:p-6">
+    <div
+      className={
+        embedded
+          ? "space-y-5"
+          : "space-y-5 rounded-2xl border border-[#D4E4EC] bg-white p-5 shadow-sm sm:p-6"
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-lg font-extrabold text-[#0B2A3C]">

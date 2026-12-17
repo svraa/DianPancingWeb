@@ -15,8 +15,15 @@ import {
   MessageCircle,
   Users,
   PlusCircle,
+  Pencil,
+  Trash2,
+  CheckCircle2,
 } from "lucide-react";
 import { formatWaktuIndonesia } from "@/lib/format";
+import {
+  EditPostModal,
+  DeletePostModal,
+} from "@/components/community/PostManageModals";
 
 export interface FeedPostItem {
   idPostingan: string;
@@ -25,6 +32,7 @@ export interface FeedPostItem {
   konten: string;
   foto: string | null;
   tanggalPost: string;
+  diubahPada?: string | null;
   jumlahLikes: number;
   authorName: string;
   replyCount: number;
@@ -51,14 +59,18 @@ export function CommunityFeedClient({
   initialPosts,
   initialHasMore,
   isLoggedIn,
+  currentUserId,
   userName,
   communities,
+  initialNotice = null,
 }: {
   initialPosts: FeedPostItem[];
   initialHasMore: boolean;
   isLoggedIn: boolean;
+  currentUserId: string | null;
   userName: string | null;
   communities: CommunitySummaryItem[];
+  initialNotice?: string | null;
 }) {
   const router = useRouter();
   const [posts, setPosts] = useState<FeedPostItem[]>(initialPosts);
@@ -73,6 +85,16 @@ export function CommunityFeedClient({
   const [publishing, setPublishing] = useState(false);
   const [composerError, setComposerError] = useState<string | null>(null);
   const [likingId, setLikingId] = useState<string | null>(null);
+  const [feedNotice, setFeedNotice] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(() =>
+    initialNotice ? { type: "success", text: initialNotice } : null
+  );
+  const [editingPost, setEditingPost] = useState<FeedPostItem | null>(null);
+  const [confirmDeletePost, setConfirmDeletePost] =
+    useState<FeedPostItem | null>(null);
+  const [deletingPost, setDeletingPost] = useState(false);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -173,11 +195,51 @@ export function CommunityFeedClient({
       setJudul("");
       setKonten("");
       setFoto(null);
+      setFeedNotice({
+        type: "success",
+        text: data.message || "Postingan berhasil dipublikasikan!",
+      });
       router.refresh();
     } catch {
       setComposerError("Koneksi bermasalah saat mengirim postingan.");
     } finally {
       setPublishing(false);
+    }
+  }
+
+  async function handleConfirmDeletePost() {
+    if (!confirmDeletePost || deletingPost) return;
+    const targetId = confirmDeletePost.idPostingan;
+    setDeletingPost(true);
+    setFeedNotice(null);
+    try {
+      const res = await fetch(`/api/community/posts/${targetId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedNotice({
+          type: "error",
+          text: data.error || "Gagal menghapus postingan.",
+        });
+        setConfirmDeletePost(null);
+        return;
+      }
+      setPosts((prev) => prev.filter((p) => p.idPostingan !== targetId));
+      setConfirmDeletePost(null);
+      setFeedNotice({
+        type: "success",
+        text: data.message || "Postingan berhasil dihapus.",
+      });
+      router.refresh();
+    } catch {
+      setFeedNotice({
+        type: "error",
+        text: "Koneksi bermasalah saat menghapus postingan.",
+      });
+      setConfirmDeletePost(null);
+    } finally {
+      setDeletingPost(false);
     }
   }
 
@@ -370,6 +432,35 @@ export function CommunityFeedClient({
           )}
         </section>
 
+        {/* Feed Notification */}
+        {feedNotice && (
+          <div
+            role={feedNotice.type === "error" ? "alert" : "status"}
+            className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-semibold ${
+              feedNotice.type === "success"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-red-200 bg-red-50 text-red-700"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {feedNotice.type === "success" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              )}
+              <span>{feedNotice.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFeedNotice(null)}
+              aria-label="Tutup notifikasi"
+              className="rounded-lg p-1 hover:bg-black/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {/* Feed List */}
         {posts.length === 0 ? (
           <div className="rounded-2xl border border-[#D4E4EC] bg-white p-10 text-center">
@@ -380,24 +471,62 @@ export function CommunityFeedClient({
           </div>
         ) : (
           <div className="space-y-4">
-            {posts.map((post) => (
+            {posts.map((post) => {
+              const isPostOwner = Boolean(
+                currentUserId && post.idPelanggan === currentUserId
+              );
+              return (
               <article
                 key={post.idPostingan}
                 className="rounded-2xl border border-[#D4E4EC] bg-white p-5 shadow-xs transition hover:border-[#0E6B7B]/40"
               >
                 {/* Author Header */}
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B2A3C] text-xs font-extrabold text-[#F7941D]">
-                    {initials(post.authorName)}
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B2A3C] text-xs font-extrabold text-[#F7941D]">
+                      {initials(post.authorName)}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-[#0B2A3C]">
+                        {post.authorName}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                        <span>{formatWaktuIndonesia(post.tanggalPost)} WIB</span>
+                        {post.diubahPada && (
+                          <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                            diedit
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0B2A3C]">
-                      {post.authorName}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {formatWaktuIndonesia(post.tanggalPost)} WIB
-                    </p>
-                  </div>
+
+                  {isPostOwner && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFeedNotice(null);
+                          setEditingPost(post);
+                        }}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#CBDCE4] px-2.5 py-1 text-xs font-semibold text-[#0E6B7B] transition hover:bg-[#EAF4F8]"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFeedNotice(null);
+                          setConfirmDeletePost(post);
+                        }}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Hapus
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Clickable Content -> Post Detail */}
@@ -453,7 +582,8 @@ export function CommunityFeedClient({
                   </Link>
                 </div>
               </article>
-            ))}
+              );
+            })}
 
             {/* Infinite scroll sentinel & manual Load More */}
             <div ref={sentinelRef} className="py-2 text-center">
@@ -549,6 +679,35 @@ export function CommunityFeedClient({
           </div>
         </div>
       </aside>
+
+      {editingPost && (
+        <EditPostModal
+          post={editingPost}
+          onClose={() => setEditingPost(null)}
+          onSaved={(updated) => {
+            setPosts((prev) =>
+              prev.map((p) =>
+                p.idPostingan === updated.idPostingan ? updated : p
+              )
+            );
+            setEditingPost(null);
+            setFeedNotice({
+              type: "success",
+              text: "Postingan berhasil diperbarui.",
+            });
+            router.refresh();
+          }}
+        />
+      )}
+
+      {confirmDeletePost && (
+        <DeletePostModal
+          post={confirmDeletePost}
+          deleting={deletingPost}
+          onCancel={() => setConfirmDeletePost(null)}
+          onConfirm={handleConfirmDeletePost}
+        />
+      )}
     </div>
   );
 }
