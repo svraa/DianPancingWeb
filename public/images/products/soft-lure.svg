@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="20" fill="#E8F3F7"/>
+  <circle cx="100" cy="220" r="70" fill="#D5F5E3"/>
+  <!-- Soft lure udang glow -->
+  <path d="M120 155 C140 112, 220 105, 275 135 C295 148, 290 175, 255 182 C205 188, 155 178, 120 155 Z" fill="#34D399" stroke="#0B2A3C" stroke-width="4"/>
+  <path d="M168 124 L172 174 M200 121 L202 178 M232 126 L230 178" stroke="#065F46" stroke-width="3" stroke-linecap="round"/>
+  <path d="M275 135 C305 122, 325 112, 336 104 M275 144 C308 142, 326 144, 338 148" stroke="#0B2A3C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="255" cy="144" r="6" fill="#0B2A3C"/>
+  <!-- Jighead -->
+  <circle cx="115" cy="155" r="11" fill="#F7941D" stroke="#0B2A3C" stroke-width="3"/>
+  <path d="M115 166 V196 C115 210, 140 210, 140 194" stroke="#0B2A3C" stroke-width="4" stroke-linecap="round"/>
+  <rect x="24" y="24" width="128" height="28" rx="14" fill="#0E6B7B"/>
+  <text x="88" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">SOFT LURE</text>
+</svg>

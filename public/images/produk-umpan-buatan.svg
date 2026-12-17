@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="20" fill="#EAF4F8"/>
+  <circle cx="100" cy="80" r="65" fill="#D5EBF2"/>
+  <path d="M115 150 C145 105, 245 105, 290 148 C255 190, 155 192, 115 150 Z" fill="#0E6B7B"/>
+  <path d="M115 150 C145 128, 225 128, 280 148 C235 162, 155 162, 115 150 Z" fill="#F7941D"/>
+  <path d="M290 148 L322 128 L314 148 L322 168 Z" fill="#0B2A3C"/>
+  <circle cx="152" cy="142" r="7" fill="#fff"/>
+  <circle cx="152" cy="142" r="3.5" fill="#0B2A3C"/>
+  <path d="M205 182 L205 208 M194 202 C194 214, 216 214, 216 202" stroke="#0B2A3C" stroke-width="4" stroke-linecap="round"/>
+  <rect x="24" y="24" width="132" height="28" rx="14" fill="#F7941D"/>
+  <text x="90" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">UMPAN BUATAN</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="20" fill="#E8F3F7"/>
+  <circle cx="315" cy="65" r="65" fill="#D2E8F0"/>
+  <!-- Spool senar PE -->
+  <ellipse cx="195" cy="185" rx="82" ry="26" fill="#0B2A3C"/>
+  <rect x="125" y="112" width="140" height="73" rx="10" fill="#0E6B7B"/>
+  <path d="M125 126 H265 M125 138 H265 M125 150 H265 M125 162 H265 M125 174 H265" stroke="#7AD3E3" stroke-width="3" stroke-dasharray="10 4"/>
+  <ellipse cx="195" cy="112" rx="82" ry="26" fill="#12425C" stroke="#0B2A3C" stroke-width="4"/>
+  <ellipse cx="195" cy="112" rx="34" ry="12" fill="#E8F3F7"/>
+  <!-- Ujung senar terurai -->
+  <path d="M265 150 C310 148, 325 185, 290 212 C265 232, 315 248, 345 228" stroke="#F7941D" stroke-width="4" stroke-linecap="round"/>
+  <rect x="24" y="24" width="110" height="28" rx="14" fill="#0E6B7B"/>
+  <text x="79" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">SENAR PE</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="20" fill="#E8F3F7"/>
+  <circle cx="315" cy="65" r="65" fill="#FCE7CC"/>
+  <!-- Joran Tegek Teleskopik motif batik Solo -->
+  <path d="M55 245 L335 60" stroke="#0B2A3C" stroke-width="14" stroke-linecap="round"/>
+  <path d="M55 245 L145 186" stroke="#F7941D" stroke-width="16" stroke-linecap="round"/>
+  <path d="M75 232 L130 196" stroke="#0B2A3C" stroke-width="4" stroke-dasharray="6 6"/>
+  <path d="M335 60 Q346 112 325 162" stroke="#0E6B7B" stroke-width="2.5" stroke-dasharray="4 4"/>
+  <circle cx="325" cy="175" r="9" fill="#F7941D" stroke="#0B2A3C" stroke-width="2.5"/>
+  <rect x="24" y="24" width="128" height="28" rx="14" fill="#0B2A3C"/>
+  <text x="88" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">JORAN TEGEK</text>
+</svg>

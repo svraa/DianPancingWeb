@@ -1,0 +1,328 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RolePelanggan {
+  PELANGGAN
+  ADMIN
+}
+
+model IdCounter {
+  prefix     String @id
+  lastNumber Int    @default(0)
+}
+
+model Pelanggan {
+  idPelanggan  String        @id
+  namaLengkap  String
+  email        String        @unique
+  nomorTelepon String        @unique
+  password     String
+  role         RolePelanggan @default(PELANGGAN)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  orders                    FormOrder[]
+  reviews                   FormReviewProduk[]
+  redeemedVouchers          FormRedeemVoucher[]
+  personalisasiRekomendasi  PersonalisasiRekomendasi[]
+  postinganCommunity        PostinganCommunity[]
+  replyPostingan            FormReplyPostingan[]
+  pengajuanCommunity        FormCreateCommunity[]
+  messagesCommunity         MessageCommunity[]
+  pendaftaranAffiliator     FormPendaftaranAffiliator[]
+  communityMemberships      CommunityMember[]
+  postLikes                 PostLike[]
+  keranjangItems            KeranjangItem[]
+}
+
+model ProdukAlatPancing {
+  idProduk        String   @id
+  namaProduk      String
+  kategori        String
+  harga           Int
+  stok            Int
+  deskripsiProduk String
+  gambar          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  detailKategori DetailKategoriProduk?
+  detailOrders   DetailFormOrder[]
+  reviews        FormReviewProduk[]
+  tautanAfiliasi TautanAfiliasi[]
+  keranjangItems KeranjangItem[]
+}
+
+model DetailKategoriProduk {
+  idKategori        String  @id
+  namaKategori      String
+  deskripsiKategori String
+  jenisAlat         String?
+  jenisUmpan        String?
+  statusKategori    String  @default("Aktif")
+  idProduk          String  @unique
+
+  produk ProdukAlatPancing @relation(fields: [idProduk], references: [idProduk], onDelete: Cascade)
+}
+
+model FormOrder {
+  idFormOrder      String   @id
+  idPelanggan      String
+  tanggalPemesanan DateTime @default(now())
+  totalBayar       Int
+  statusPesanan    String   @default("Menunggu Pembayaran")
+  virtualAccount   String
+  alamatPengiriman String
+  ongkir           Int      @default(0)
+
+  pelanggan            Pelanggan             @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+  orderVouchers        OrderVoucher[]
+  details              DetailFormOrder[]
+  reviews              FormReviewProduk[]
+  affiliateConversions AffiliateConversion[]
+}
+
+model DetailFormOrder {
+  idFormOrder String
+  idProduk    String
+  qty         Int
+  subtotal    Int
+  custom      String?
+
+  order  FormOrder         @relation(fields: [idFormOrder], references: [idFormOrder], onDelete: Cascade)
+  produk ProdukAlatPancing @relation(fields: [idProduk], references: [idProduk], onDelete: Restrict)
+
+  @@id([idFormOrder, idProduk])
+}
+
+model FormReviewProduk {
+  idFormReview String   @id
+  rating       Int
+  foto         String?
+  deskripsi    String
+  idFormOrder  String
+  idProduk     String
+  idPelanggan  String
+  createdAt    DateTime @default(now())
+
+  order     FormOrder         @relation(fields: [idFormOrder], references: [idFormOrder], onDelete: Cascade)
+  produk    ProdukAlatPancing @relation(fields: [idProduk], references: [idProduk], onDelete: Cascade)
+  pelanggan Pelanggan         @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+
+  @@unique([idFormOrder, idProduk, idPelanggan])
+}
+
+model Voucher {
+  idVoucher       String   @id
+  kodeVoucher     String   @unique
+  namaVoucher     String
+  tipeVoucher     String   @default("DISKON")
+  jenisDiskon     String
+  nilaiDiskon     Int
+  maksPotongan    Int?
+  minimalBelanja  Int      @default(0)
+  perluRedeem     Boolean  @default(true)
+  tanggalMulai    DateTime
+  tanggalBerakhir DateTime
+  statusVoucher   String   @default("Aktif")
+
+  redeems       FormRedeemVoucher[]
+  orderVouchers OrderVoucher[]
+}
+
+model FormRedeemVoucher {
+  idFormRedeem    String    @id
+  idPelanggan     String
+  idVoucher       String
+  tanggalRedeem   DateTime  @default(now())
+  statusPemakaian String    @default("Belum Dipakai")
+  tanggalPakai    DateTime?
+
+  pelanggan     Pelanggan      @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+  voucher       Voucher        @relation(fields: [idVoucher], references: [idVoucher], onDelete: Cascade)
+  orderVouchers OrderVoucher[]
+}
+
+model OrderVoucher {
+  idOrderVoucher String   @id
+  idFormOrder    String
+  idVoucher      String
+  idFormRedeem   String?
+  nilaiPotongan  Int
+  createdAt      DateTime @default(now())
+
+  order         FormOrder          @relation(fields: [idFormOrder], references: [idFormOrder], onDelete: Cascade)
+  voucher       Voucher            @relation(fields: [idVoucher], references: [idVoucher], onDelete: Restrict)
+  redeemVoucher FormRedeemVoucher? @relation(fields: [idFormRedeem], references: [idFormRedeem], onDelete: SetNull)
+
+  @@unique([idFormOrder, idVoucher])
+}
+
+model PersonalisasiRekomendasi {
+  idPersonalisasi  String   @id
+  idPelanggan      String
+  lokasiMancing    String
+  teknikMancing    String
+  rekomendasiUmpan String
+  rekomendasiAlat  String
+  jawaban          Json
+  createdAt        DateTime @default(now())
+
+  pelanggan Pelanggan @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+}
+
+model PostinganCommunity {
+  idPostingan String   @id
+  idPelanggan String
+  judul       String
+  konten      String
+  foto        String?
+  tanggalPost DateTime @default(now())
+  jumlahLikes Int      @default(0)
+
+  pelanggan Pelanggan            @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+  replies   FormReplyPostingan[]
+  likes     PostLike[]
+}
+
+model FormReplyPostingan {
+  idFormReply  String    @id
+  idPostingan  String
+  idPelanggan  String
+  isiReply     String
+  tanggalReply DateTime  @default(now())
+  diubahPada   DateTime?
+
+  postingan PostinganCommunity @relation(fields: [idPostingan], references: [idPostingan], onDelete: Cascade)
+  pelanggan Pelanggan          @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+}
+
+model Community {
+  idCommunity           String  @id
+  namaCommunity         String
+  deskripsi             String
+  jumlahAnggota         Int     @default(1)
+  idFormCreateCommunity String  @unique
+
+  formCreate FormCreateCommunity @relation(fields: [idFormCreateCommunity], references: [idFormCreateCommunity], onDelete: Cascade)
+  messages   MessageCommunity[]
+  members    CommunityMember[]
+}
+
+model FormCreateCommunity {
+  idFormCreateCommunity String   @id
+  idPelanggan           String
+  namaCommunity         String
+  deskripsiCommunity    String
+  aturanCommunity       String
+  tanggalPengajuan      DateTime @default(now())
+  statusPengajuan       String   @default("Disetujui")
+
+  pelanggan Pelanggan  @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+  community Community?
+}
+
+model MessageCommunity {
+  idMessage   String   @id
+  idCommunity String
+  idPelanggan String
+  isiMessage  String
+  gambar      String?
+  waktuKirim  DateTime @default(now())
+
+  community Community @relation(fields: [idCommunity], references: [idCommunity], onDelete: Cascade)
+  pelanggan Pelanggan @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+}
+
+model FormPendaftaranAffiliator {
+  idFormPendaftaranAffiliator String   @id
+  idPelanggan                 String
+  nomorKtp                    String
+  namaBank                    String
+  nomorRekening               String
+  tanggalDaftar               DateTime @default(now())
+
+  pelanggan  Pelanggan   @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+  affiliator Affiliator?
+}
+
+model Affiliator {
+  idAffiliator                String @id
+  idFormPendaftaranAffiliator String @unique
+  totalKomisi                 Int    @default(0)
+  statusAffiliator            String @default("Aktif")
+
+  pendaftaran FormPendaftaranAffiliator @relation(fields: [idFormPendaftaranAffiliator], references: [idFormPendaftaranAffiliator], onDelete: Cascade)
+  tautan      TautanAfiliasi[]
+}
+
+model TautanAfiliasi {
+  idTautanAfiliasi String   @id
+  idAffiliator     String
+  idProduk         String
+  urlTautan        String   @unique
+  jumlahKlik       Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  affiliator  Affiliator            @relation(fields: [idAffiliator], references: [idAffiliator], onDelete: Cascade)
+  produk      ProdukAlatPancing     @relation(fields: [idProduk], references: [idProduk], onDelete: Cascade)
+  conversions AffiliateConversion[]
+}
+
+model CommunityMember {
+  idCommunityMember String   @id
+  idCommunity       String
+  idPelanggan       String
+  joinedAt          DateTime @default(now())
+
+  community Community @relation(fields: [idCommunity], references: [idCommunity], onDelete: Cascade)
+  pelanggan Pelanggan @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+
+  @@unique([idCommunity, idPelanggan])
+}
+
+model PostLike {
+  idPostLike  String   @id
+  idPostingan String
+  idPelanggan String
+  createdAt   DateTime @default(now())
+
+  postingan PostinganCommunity @relation(fields: [idPostingan], references: [idPostingan], onDelete: Cascade)
+  pelanggan Pelanggan          @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+
+  @@unique([idPostingan, idPelanggan])
+}
+
+model KeranjangItem {
+  idKeranjangItem String   @id
+  idPelanggan     String
+  idProduk        String
+  qty             Int      @default(1)
+  custom          String?
+  updatedAt       DateTime @updatedAt
+
+  pelanggan Pelanggan         @relation(fields: [idPelanggan], references: [idPelanggan], onDelete: Cascade)
+  produk    ProdukAlatPancing @relation(fields: [idProduk], references: [idProduk], onDelete: Cascade)
+
+  @@unique([idPelanggan, idProduk])
+}
+
+model AffiliateConversion {
+  idAffiliateConversion String   @id
+  idTautanAfiliasi      String
+  idFormOrder           String
+  komisi                Int
+  statusKomisi          String   @default("Tercatat")
+  createdAt             DateTime @default(now())
+
+  tautan TautanAfiliasi @relation(fields: [idTautanAfiliasi], references: [idTautanAfiliasi], onDelete: Cascade)
+  order  FormOrder      @relation(fields: [idFormOrder], references: [idFormOrder], onDelete: Cascade)
+
+  @@unique([idTautanAfiliasi, idFormOrder])
+}

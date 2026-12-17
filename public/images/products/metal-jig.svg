@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="20" fill="#E8F3F7"/>
+  <circle cx="305" cy="80" r="65" fill="#D2E8F0"/>
+  <!-- Metal Jig -->
+  <path d="M112 182 L175 118 L295 104 L235 168 Z" fill="#0E6B7B" stroke="#0B2A3C" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M112 182 L235 168 L295 104 L182 148 Z" fill="#38BDF8" fill-opacity="0.6"/>
+  <circle cx="255" cy="126" r="7" fill="#FFFFFF" stroke="#0B2A3C" stroke-width="2.5"/>
+  <circle cx="255" cy="126" r="3" fill="#F7941D"/>
+  <!-- Assist hook -->
+  <path d="M295 104 C312 104, 322 124, 312 142 C304 156, 286 150, 290 136" stroke="#F7941D" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="24" y="24" width="120" height="28" rx="14" fill="#0B2A3C"/>
+  <text x="84" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">METAL JIG</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" fill="none">
+  <rect width="600" height="320" rx="18" fill="#0B2A3C"/>
+  <path d="M0 220 Q150 180 300 220 T600 210 V320 H0 Z" fill="#0E6B7B"/>
+  <path d="M0 250 Q150 220 300 250 T600 245 V320 H0 Z" fill="#138496"/>
+  <circle cx="485" cy="78" r="36" fill="#F7941D"/>
+  <path d="M180 185 C225 130, 325 130, 375 182 C330 225, 225 225, 180 185 Z" fill="#F7941D"/>
+  <path d="M375 182 L412 156 L402 182 L412 208 Z" fill="#FFE0B2"/>
+  <circle cx="222" cy="175" r="7" fill="#0B2A3C"/>
+  <text x="36" y="58" fill="#fff" font-family="sans-serif" font-size="22" font-weight="800">SPOT MANCING KOMUNITAS</text>
+  <text x="36" y="86" fill="#B8DCE6" font-family="sans-serif" font-size="14">Berbagi teknik &amp; hasil tangkapan pemancing Nusantara</text>
+</svg>

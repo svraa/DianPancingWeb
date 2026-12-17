@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+:root {
+  --background: #eff6fa;
+  --foreground: #0b2a3c;
+  --navy: #0b2a3c;
+  --teal: #0e6b7b;
+  --orange: #f7941d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes waveDrift {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-3%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-110px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes fishJump {
+  0%,
+  100% {
+    transform: translateY(34px) rotate(12deg) scale(0.95);
+  }
+  20% {
+    transform: translateY(-28px) rotate(-10deg) scale(1.04);
+  }
+  42% {
+    transform: translateY(-38px) rotate(-4deg) scale(1.06);
+  }
+  64% {
+    transform: translateY(28px) rotate(14deg) scale(0.96);
+  }
+  78% {
+    transform: translateY(34px) rotate(4deg) scale(0.98);
+  }
+}
+
+@keyframes splashBurst {
+  0%,
+  56%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) translateY(8px);
+  }
+  65% {
+    opacity: 0.95;
+    transform: scale(1.12) translateY(-6px);
+  }
+  78% {
+    opacity: 0.25;
+    transform: scale(1.28) translateY(4px);
+  }
+}
+
+@keyframes chibiFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2.5deg);
+  }
+}
+
+@keyframes fishSadNod {
+  0%,
+  100% {
+    transform: translateY(4px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(7px) rotate(-8deg);
+  }
+}
+
+@keyframes fishHappyBounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.03);
+  }
+  45% {
+    transform: translateY(-12px) scale(1.08) rotate(3deg);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-wave-slow {
+  animation: waveDrift 14s ease-in-out infinite;
+}
+
+.animate-wave-slower {
+  animation: waveDrift 20s ease-in-out infinite reverse;
+}
+
+.animate-bubble {
+  animation: bubbleRise 7s ease-in-out infinite;
+}
+
+.animate-fish-jump {
+  animation: fishJump 3.6s ease-in-out infinite;
+}
+
+.animate-splash-burst {
+  animation: splashBurst 3.6s ease-out infinite;
+}
+
+.animate-chibi-float {
+  animation: chibiFloat 3.4s ease-in-out infinite;
+}
+
+.animate-fish-sad {
+  animation: fishSadNod 2.4s ease-in-out infinite;
+}
+
+.animate-fish-happy {
+  animation: fishHappyBounce 0.9s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-wave-slow,
+  .animate-wave-slower,
+  .animate-bubble,
+  .animate-fish-jump,
+  .animate-splash-burst,
+  .animate-chibi-float,
+  .animate-fish-sad,
+  .animate-fish-happy,
+  .animate-fade-up {
+    animation: none !important;
+  }
+}

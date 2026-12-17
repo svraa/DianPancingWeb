@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <rect width="400" height="300" rx="20" fill="#E6F4F9"/>
+  <circle cx="295" cy="70" r="60" fill="#FCE7CC"/>
+  <!-- Popper topwater lure -->
+  <path d="M110 142 C135 112, 240 112, 282 146 C240 184, 145 184, 110 162 C116 154, 116 148, 110 142 Z" fill="#F7941D" stroke="#0B2A3C" stroke-width="4"/>
+  <path d="M140 124 C170 132, 220 132, 260 146" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="145" cy="144" r="8" fill="#FFFFFF" stroke="#0B2A3C" stroke-width="2.5"/>
+  <circle cx="145" cy="144" r="3.5" fill="#0B2A3C"/>
+  <path d="M282 146 L312 130 L306 146 L312 162 Z" fill="#0E6B7B"/>
+  <path d="M200 176 V202 M188 196 C188 210, 212 210, 212 196" stroke="#0B2A3C" stroke-width="4" stroke-linecap="round"/>
+  <!-- Cipratan air -->
+  <circle cx="90" cy="128" r="5" fill="#0E6B7B"/>
+  <circle cx="76" cy="148" r="7" fill="#0E6B7B" fill-opacity="0.7"/>
+  <circle cx="92" cy="170" r="4" fill="#0E6B7B"/>
+  <rect x="24" y="24" width="128" height="28" rx="14" fill="#F7941D"/>
+  <text x="88" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="12" font-weight="700">POPPER LAUT</text>
+</svg>
