@@ -338,8 +338,8 @@ export function AffiliatorClient({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-7">
-        <div>
+      <div className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm md:flex-row md:items-center md:p-7">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-300">
               Status: {affiliatorInfo.statusAffiliator}
@@ -360,7 +360,7 @@ export function AffiliatorClient({
 
         <Link
           href="/profil"
-          className="shrink-0 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20"
+          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 md:w-auto"
         >
           Kembali ke Profil
         </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -30,6 +30,7 @@ export interface CartItemView {
   idKeranjangItem: string;
   idProduk: string;
   qty: number;
+  dipilih?: boolean;
   custom: string | null;
   produk: {
     idProduk: string;
@@ -49,14 +50,23 @@ export function KeranjangClient({
   selectableVouchers: SelectableVoucherItem[];
 }) {
   const router = useRouter();
-  const [items, setItems] = useState<CartItemView[]>(initialItems);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [items, setItems] = useState<CartItemView[]>(() =>
+    initialItems.map((it) => ({
+      ...it,
+      dipilih: it.dipilih ?? true,
+    }))
+  );
+  const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [goingCheckout, setGoingCheckout] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selection, setSelection] = useState<StoredVoucherSelection>({
     ongkirVoucherId: null,
     diskonVoucherId: null,
   });
   const [nowMs] = useState(() => Date.now());
+  const selectAllRef = useRef<HTMLInputElement>(null);
+  const pendingRequestsRef = useRef<Set<Promise<unknown>>>(new Set());
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -65,12 +75,26 @@ export function KeranjangClient({
     return () => clearTimeout(t);
   }, []);
 
-  const subtotal = items.reduce(
+  const selectedItems = items.filter((item) => item.dipilih !== false);
+  const allSelected =
+    items.length > 0 && selectedItems.length === items.length;
+  const someSelected = selectedItems.length > 0 && !allSelected;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someSelected;
+    }
+  }, [someSelected]);
+
+  const subtotal = selectedItems.reduce(
     (sum, item) => sum + item.produk.harga * item.qty,
     0
   );
-  const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
-  const ongkir = items.length > 0 ? ONGKIR_FLAT : 0;
+  const selectedTotalQty = selectedItems.reduce(
+    (sum, item) => sum + item.qty,
+    0
+  );
+  const ongkir = selectedItems.length > 0 ? ONGKIR_FLAT : 0;
 
   const selectedOngkirVoucher =
     selectableVouchers.find(
@@ -154,67 +178,212 @@ export function KeranjangClient({
     }
   }
 
+  function trackPending<T>(promise: Promise<T>): Promise<T> {
+    pendingRequestsRef.current.add(promise);
+    return promise.finally(() => {
+      pendingRequestsRef.current.delete(promise);
+    });
+  }
+
+  function setItemBusy(id: string, busy: boolean) {
+    setBusyIds((prev) => {
+      if (busy) return { ...prev, [id]: true };
+      const copy = { ...prev };
+      delete copy[id];
+      return copy;
+    });
+  }
+
   async function updateQty(item: CartItemView, nextQty: number) {
-    if (nextQty < 1 || nextQty > item.produk.stok || busyId) return;
+    if (nextQty < 1 || nextQty > item.produk.stok || busyIds[item.idKeranjangItem] || bulkBusy) {
+      return;
+    }
     setError(null);
-    setBusyId(item.idKeranjangItem);
+    setItemBusy(item.idKeranjangItem, true);
     try {
-      const res = await fetch(`/api/keranjang/${item.idKeranjangItem}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ qty: nextQty }),
-      });
+      const res = await trackPending(
+        fetch(`/api/keranjang/${item.idKeranjangItem}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ qty: nextQty }),
+        })
+      );
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Gagal memperbarui jumlah.");
         return;
       }
-      const nextItems = items.map((it) =>
-        it.idKeranjangItem === item.idKeranjangItem
-          ? { ...it, qty: nextQty }
-          : it
-      );
-      setItems(nextItems);
-      const nextSubtotal = nextItems.reduce(
-        (sum, it) => sum + it.produk.harga * it.qty,
-        0
-      );
-      reconcileSelectionWithSubtotal(nextSubtotal);
+      setItems((prev) => {
+        const nextItems = prev.map((it) =>
+          it.idKeranjangItem === item.idKeranjangItem
+            ? { ...it, qty: nextQty }
+            : it
+        );
+        const nextSubtotal = nextItems
+          .filter((it) => it.dipilih !== false)
+          .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
+        reconcileSelectionWithSubtotal(nextSubtotal);
+        return nextItems;
+      });
       router.refresh();
     } catch {
       setError("Koneksi bermasalah saat memperbarui keranjang.");
     } finally {
-      setBusyId(null);
+      setItemBusy(item.idKeranjangItem, false);
+    }
+  }
+
+  async function toggleSelectItem(item: CartItemView) {
+    if (busyIds[item.idKeranjangItem] || bulkBusy) return;
+    const prevChecked = item.dipilih !== false;
+    const nextChecked = !prevChecked;
+
+    setError(null);
+    setItems((prev) => {
+      const nextItems = prev.map((it) =>
+        it.idKeranjangItem === item.idKeranjangItem
+          ? { ...it, dipilih: nextChecked }
+          : it
+      );
+      const nextSubtotal = nextItems
+        .filter((it) => it.dipilih !== false)
+        .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
+      reconcileSelectionWithSubtotal(nextSubtotal);
+      return nextItems;
+    });
+
+    setItemBusy(item.idKeranjangItem, true);
+    try {
+      const res = await trackPending(
+        fetch(`/api/keranjang/${item.idKeranjangItem}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dipilih: nextChecked }),
+        })
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setItems((prev) =>
+          prev.map((it) =>
+            it.idKeranjangItem === item.idKeranjangItem
+              ? { ...it, dipilih: prevChecked }
+              : it
+          )
+        );
+        setError(data.error || "Gagal menyimpan pilihan produk.");
+      }
+    } catch {
+      setItems((prev) =>
+        prev.map((it) =>
+          it.idKeranjangItem === item.idKeranjangItem
+            ? { ...it, dipilih: prevChecked }
+            : it
+        )
+      );
+      setError("Koneksi bermasalah saat memperbarui pilihan produk.");
+    } finally {
+      setItemBusy(item.idKeranjangItem, false);
+    }
+  }
+
+  async function toggleSelectAll() {
+    if (bulkBusy || items.length === 0) return;
+    const nextAll = !allSelected;
+    const previousMap = new Map(
+      items.map((it) => [it.idKeranjangItem, it.dipilih !== false])
+    );
+
+    setError(null);
+    setItems((prev) => {
+      const nextItems = prev.map((it) => ({ ...it, dipilih: nextAll }));
+      const nextSubtotal = nextItems
+        .filter((it) => it.dipilih !== false)
+        .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
+      reconcileSelectionWithSubtotal(nextSubtotal);
+      return nextItems;
+    });
+
+    setBulkBusy(true);
+    try {
+      const res = await trackPending(
+        fetch("/api/keranjang", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ selectAll: nextAll }),
+        })
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setItems((prev) =>
+          prev.map((it) => ({
+            ...it,
+            dipilih: previousMap.get(it.idKeranjangItem) ?? true,
+          }))
+        );
+        setError(data.error || "Gagal memperbarui pilihan semua produk.");
+      }
+    } catch {
+      setItems((prev) =>
+        prev.map((it) => ({
+          ...it,
+          dipilih: previousMap.get(it.idKeranjangItem) ?? true,
+        }))
+      );
+      setError("Koneksi bermasalah saat memperbarui pilihan semua produk.");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function handleProceedToCheckout() {
+    if (selectedItems.length === 0) {
+      setError(
+        "Pilih minimal 1 produk di keranjang untuk melanjutkan ke checkout."
+      );
+      return;
+    }
+    setError(null);
+    setGoingCheckout(true);
+    try {
+      if (pendingRequestsRef.current.size > 0) {
+        await Promise.allSettled(Array.from(pendingRequestsRef.current));
+      }
+      router.push("/checkout");
+    } finally {
+      setGoingCheckout(false);
     }
   }
 
   async function removeItem(idKeranjangItem: string) {
-    if (busyId) return;
+    if (busyIds[idKeranjangItem] || bulkBusy) return;
     setError(null);
-    setBusyId(idKeranjangItem);
+    setItemBusy(idKeranjangItem, true);
     try {
-      const res = await fetch(`/api/keranjang/${idKeranjangItem}`, {
-        method: "DELETE",
-      });
+      const res = await trackPending(
+        fetch(`/api/keranjang/${idKeranjangItem}`, {
+          method: "DELETE",
+        })
+      );
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Gagal menghapus item.");
         return;
       }
-      const nextItems = items.filter(
-        (it) => it.idKeranjangItem !== idKeranjangItem
-      );
-      setItems(nextItems);
-      const nextSubtotal = nextItems.reduce(
-        (sum, it) => sum + it.produk.harga * it.qty,
-        0
-      );
-      reconcileSelectionWithSubtotal(nextSubtotal);
+      setItems((prev) => {
+        const nextItems = prev.filter(
+          (it) => it.idKeranjangItem !== idKeranjangItem
+        );
+        const nextSubtotal = nextItems
+          .filter((it) => it.dipilih !== false)
+          .reduce((sum, it) => sum + it.produk.harga * it.qty, 0);
+        reconcileSelectionWithSubtotal(nextSubtotal);
+        return nextItems;
+      });
       router.refresh();
     } catch {
       setError("Koneksi bermasalah saat menghapus item.");
     } finally {
-      setBusyId(null);
+      setItemBusy(idKeranjangItem, false);
     }
   }
 
@@ -246,16 +415,25 @@ export function KeranjangClient({
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Item List + Pilih Voucher */}
       <div className="min-w-0 space-y-4 lg:col-span-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D4E4EC] bg-white px-5 py-4 shadow-xs">
-          <div>
-            <h2 className="text-base font-bold text-[#0B2A3C]">
-              Daftar Produk di Keranjang ({totalQty} item)
-            </h2>
-            <p className="text-xs text-slate-500">
-              Sesuaikan jumlah barang dan pilih hingga 2 voucher (1 ongkir + 1
-              diskon) sebelum checkout
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D4E4EC] bg-white px-4 py-3.5 shadow-xs sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-3 select-none">
+              <input
+                ref={selectAllRef}
+                type="checkbox"
+                checked={allSelected}
+                disabled={bulkBusy || items.length === 0}
+                onChange={toggleSelectAll}
+                className="h-5 w-5 shrink-0 cursor-pointer rounded border-2 border-[#0E6B7B] accent-[#0E6B7B] disabled:cursor-not-allowed"
+              />
+              <span className="text-sm font-extrabold text-[#0B2A3C] sm:text-base">
+                Pilih Semua ({selectedItems.length}/{items.length} produk)
+              </span>
+            </label>
           </div>
+          <p className="text-xs text-slate-500">
+            Centang produk yang ingin di-checkout. Produk lain tetap aman tersimpan.
+          </p>
         </div>
 
         {error && (
@@ -270,16 +448,34 @@ export function KeranjangClient({
 
         <div className="space-y-3">
           {items.map((item) => {
-            const isBusy = busyId === item.idKeranjangItem;
+            const isBusy = Boolean(busyIds[item.idKeranjangItem]) || bulkBusy;
+            const isChecked = item.dipilih !== false;
             return (
               <div
                 key={item.idKeranjangItem}
-                className="flex flex-col gap-4 rounded-2xl border border-[#D4E4EC] bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+                data-testid={`cart-item-${item.idKeranjangItem}`}
+                className={`flex flex-col gap-4 rounded-2xl border p-4 shadow-xs transition sm:flex-row sm:items-center sm:justify-between ${
+                  isChecked
+                    ? "border-[#0E6B7B]/45 bg-white"
+                    : "border-slate-200 bg-slate-50/75 opacity-85"
+                }`}
               >
-                <div className="flex items-start gap-4">
+                <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
+                  <label
+                    className="flex min-h-[44px] min-w-[32px] shrink-0 cursor-pointer items-center justify-center"
+                    aria-label={`Pilih ${item.produk.namaProduk}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      disabled={isBusy}
+                      onChange={() => toggleSelectItem(item)}
+                      className="h-5 w-5 cursor-pointer rounded border-2 border-[#0E6B7B] accent-[#0E6B7B] disabled:cursor-not-allowed"
+                    />
+                  </label>
                   <Link
                     href={`/produk/${item.idProduk}`}
-                    className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-[#E2EFF4] bg-[#EAF4F8]"
+                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[#E2EFF4] bg-[#EAF4F8] sm:w-24"
                   >
                     <ProductImage
                       namaProduk={item.produk.namaProduk}
@@ -289,10 +485,17 @@ export function KeranjangClient({
                       className="object-cover"
                     />
                   </Link>
-                  <div>
-                    <span className="text-[11px] font-semibold text-[#0E6B7B]">
-                      {item.produk.kategori}
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#0E6B7B]">
+                        {item.produk.kategori}
+                      </span>
+                      {!isChecked && (
+                        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                          Disimpan di keranjang
+                        </span>
+                      )}
+                    </div>
                     <Link
                       href={`/produk/${item.idProduk}`}
                       className="block text-sm font-bold text-[#0B2A3C] hover:text-[#0E6B7B] sm:text-base"
@@ -382,13 +585,15 @@ export function KeranjangClient({
           </h2>
 
           <dl className="mt-4 space-y-2.5 border-b border-slate-100 pb-4 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-slate-600">Subtotal Produk ({totalQty} pcs)</dt>
+            <div className="flex justify-between gap-2">
+              <dt className="text-slate-600">
+                Subtotal ({selectedItems.length} produk • {selectedTotalQty} pcs)
+              </dt>
               <dd className="font-bold text-[#0B2A3C]">
                 {formatRupiah(subtotal)}
               </dd>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-2">
               <dt className="text-slate-600">Ongkos Kirim Flat</dt>
               <dd className="font-semibold text-[#0B2A3C]">
                 {formatRupiah(ongkir)}
@@ -421,16 +626,36 @@ export function KeranjangClient({
             </span>
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
-            Pilihan voucher Anda otomatis tersimpan ke halaman Checkout.
+            Pilihan produk &amp; voucher Anda otomatis tersimpan ke halaman Checkout.
           </p>
 
-          <Link
-            href="/checkout"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7941D] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#E0800E]"
+          {selectedItems.length === 0 && (
+            <div
+              role="status"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                Pilih minimal 1 produk terlebih dahulu untuk melanjutkan ke checkout.
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={goingCheckout}
+            onClick={handleProceedToCheckout}
+            aria-disabled={selectedItems.length === 0}
+            className={`mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold shadow-sm transition disabled:opacity-70 ${
+              selectedItems.length === 0
+                ? "cursor-not-allowed bg-slate-300 text-slate-600"
+                : "bg-[#F7941D] text-white hover:bg-[#E0800E]"
+            }`}
           >
-            Lanjut ke Checkout
+            {goingCheckout && <Loader2 className="h-4 w-4 animate-spin" />}
+            Lanjut ke Checkout ({selectedItems.length})
             <ArrowRight className="h-4 w-4" />
-          </Link>
+          </button>
 
           <Link
             href="/produk"

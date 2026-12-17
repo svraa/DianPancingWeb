@@ -25,12 +25,12 @@ export default async function RekomendasiPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm sm:p-8">
-        <div className="flex items-start gap-3.5">
+      <div className="overflow-hidden rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm sm:p-8">
+        <div className="flex min-w-0 items-start gap-3.5">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F7941D] text-white">
             <Sparkles className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#9AD3DF]">
               Asisten Pemancing Pintar
             </span>

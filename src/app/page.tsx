@@ -154,7 +154,7 @@ export default async function HomePage() {
           }}
         />
         <div className="relative mx-auto grid max-w-[1440px] items-center gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#9AD3DF]">
               <MapPin className="h-3.5 w-3.5 text-[#F7941D]" />
               Jl. Slamet Riyadi No. 214, Surakarta • Terpercaya Sejak 2015
@@ -203,8 +203,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-white/15 bg-gradient-to-br from-[#0E6B7B]/60 to-[#08202E]/90 p-6 shadow-2xl backdrop-blur">
+          <div className="min-w-0 lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#0E6B7B]/60 to-[#08202E]/90 p-6 shadow-2xl backdrop-blur">
               <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-5">
                 <div className="flex h-32 w-36 shrink-0 items-center justify-center rounded-2xl bg-white/10 p-3">
                   <MascotFish className="h-28 w-32" />
@@ -231,9 +231,9 @@ export default async function HomePage() {
       <div className="mx-auto max-w-[1440px] space-y-12 px-4 pt-10 sm:px-6 lg:px-8">
         {/* 2. KARTU PESAN MUDAH 4 LANGKAH */}
         <section aria-labelledby="langkah-pesan-heading">
-          <div className="rounded-2xl border border-[#D4E4EC] bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
+          <div className="overflow-hidden rounded-2xl border border-[#D4E4EC] bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
+              <div className="min-w-0 flex-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#0E6B7B]">
                   Belanja Praktis
                 </span>
@@ -244,7 +244,7 @@ export default async function HomePage() {
                   Pesan Mudah 4 Langkah
                 </h2>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="shrink-0 text-xs text-slate-500">
                 Langsung checkout tanpa menunggu admin membalas pesan
               </p>
             </div>
@@ -253,12 +253,12 @@ export default async function HomePage() {
               {LANGKAH_PESAN.map((step) => (
                 <div
                   key={step.nomor}
-                  className="flex items-start gap-3.5 rounded-2xl border border-[#E2EFF4] bg-[#F6FAFC] p-4 transition hover:border-[#0E6B7B]/40"
+                  className="flex min-w-0 items-start gap-3.5 rounded-2xl border border-[#E2EFF4] bg-[#F6FAFC] p-4 transition hover:border-[#0E6B7B]/40"
                 >
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0E6B7B] text-sm font-extrabold text-white">
                     {step.nomor}
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-bold text-[#0B2A3C]">
                       {step.judul}
                     </h3>
@@ -314,19 +314,19 @@ export default async function HomePage() {
 
         {/* 4. BANNER REKOMENDASI AI */}
         <section aria-label="Rekomendasi AI">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-gradient-to-r from-[#0E6B7B] to-[#0B2A3C] p-6 text-white shadow-md sm:flex-row sm:items-center sm:p-8">
-            <div className="flex items-start gap-4">
+          <div className="flex flex-col items-start justify-between gap-5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E6B7B] to-[#0B2A3C] p-6 text-white shadow-md md:flex-row md:items-center md:gap-6 md:p-8">
+            <div className="flex min-w-0 flex-1 items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F7941D] text-white shadow">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#9AD3DF]">
                   Asisten Pemancing Pintar
                 </span>
                 <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">
                   Bingung pilih alat? Dapatkan Rekomendasi AI
                 </h2>
-                <p className="mt-1 text-sm text-slate-200">
+                <p className="mt-1 text-sm leading-relaxed text-slate-200">
                   Jawab lokasi spot, target ikan, dan gaya mancing Anda untuk
                   mendapatkan rekomendasi joran, reel, dan umpan yang pas.
                 </p>
@@ -334,7 +334,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/rekomendasi"
-              className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F7941D] px-5 py-3 text-sm font-bold text-white shadow transition hover:bg-[#E0800E] sm:w-auto"
+              className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F7941D] px-5 py-3 text-sm font-bold text-white shadow transition hover:bg-[#E0800E] md:w-auto"
             >
               Coba Rekomendasi
               <ArrowRight className="h-4 w-4" />
@@ -342,7 +342,13 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 5. PRODUK TERLARIS (DARI DATABASE) */}
+        {/* 5. VOUCHER SPESIAL UNTUK KAMU (REDEEM LANGSUNG) */}
+        <HomeVoucherSection
+          initialVouchers={homeVouchers}
+          isLoggedIn={Boolean(user)}
+        />
+
+        {/* 6. PRODUK TERLARIS (DARI DATABASE) */}
         <section aria-labelledby="produk-terlaris-heading">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -449,12 +455,6 @@ export default async function HomePage() {
             })}
           </div>
         </section>
-
-        {/* 6. VOUCHER SPESIAL UNTUK KAMU (REDEEM LANGSUNG) */}
-        <HomeVoucherSection
-          initialVouchers={homeVouchers}
-          isLoggedIn={Boolean(user)}
-        />
 
         {/* 7. DARI COMMUNITY (CUPLIKAN POSTINGAN DARI DATABASE) */}
         <section aria-labelledby="community-heading">

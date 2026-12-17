@@ -57,6 +57,26 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const alamatPengiriman = String(body?.alamatPengiriman ?? "").trim();
+    const hasExplicitSelection = Array.isArray(body?.selectedCartItemIds);
+    const selectedCartItemIds: string[] = hasExplicitSelection
+      ? Array.from(
+          new Set(
+            body.selectedCartItemIds
+              .map((id: unknown) => String(id ?? "").trim())
+              .filter((id: string) => id.length > 0)
+          )
+        )
+      : [];
+
+    if (hasExplicitSelection && selectedCartItemIds.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Pilih minimal 1 produk di keranjang untuk melanjutkan checkout.",
+        },
+        { status: 400 }
+      );
+    }
 
     const requestedVouchers: RequestedVoucherInput[] = [];
     if (Array.isArray(body?.selectedVouchers)) {
@@ -94,13 +114,29 @@ export async function POST(request: Request) {
     }
 
     const createdOrder = await prisma.$transaction(async (tx) => {
-      const cartItems = await tx.keranjangItem.findMany({
+      const totalCartCount = await tx.keranjangItem.count({
         where: { idPelanggan: user.idPelanggan },
+      });
+
+      if (totalCartCount === 0) {
+        throw new Error("EMPTY_CART");
+      }
+
+      const cartItems = await tx.keranjangItem.findMany({
+        where: hasExplicitSelection
+          ? {
+              idPelanggan: user.idPelanggan,
+              idKeranjangItem: { in: selectedCartItemIds },
+            }
+          : {
+              idPelanggan: user.idPelanggan,
+              dipilih: true,
+            },
         include: { produk: true },
       });
 
       if (cartItems.length === 0) {
-        throw new Error("EMPTY_CART");
+        throw new Error("NO_SELECTED_ITEMS");
       }
 
       for (const item of cartItems) {
@@ -294,7 +330,12 @@ export async function POST(request: Request) {
       }
 
       await tx.keranjangItem.deleteMany({
-        where: { idPelanggan: user.idPelanggan },
+        where: {
+          idPelanggan: user.idPelanggan,
+          idKeranjangItem: {
+            in: cartItems.map((item) => item.idKeranjangItem),
+          },
+        },
       });
 
       return order;
@@ -313,6 +354,15 @@ export async function POST(request: Request) {
     if (msg === "EMPTY_CART") {
       return NextResponse.json(
         { error: "Keranjang belanja Anda masih kosong." },
+        { status: 400 }
+      );
+    }
+    if (msg === "NO_SELECTED_ITEMS") {
+      return NextResponse.json(
+        {
+          error:
+            "Pilih minimal 1 produk di keranjang untuk melanjutkan checkout.",
+        },
         { status: 400 }
       );
     }

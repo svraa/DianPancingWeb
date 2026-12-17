@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const user = await requireAuth("/checkout");
 
-  const [cartItems, selectableVouchers] = await Promise.all([
+  const [cartItems, totalCartCount, selectableVouchers] = await Promise.all([
     prisma.keranjangItem.findMany({
-      where: { idPelanggan: user.idPelanggan },
+      where: { idPelanggan: user.idPelanggan, dipilih: true },
       include: {
         produk: {
           select: {
@@ -35,6 +35,9 @@ export default async function CheckoutPage() {
         },
       },
       orderBy: { updatedAt: "desc" },
+    }),
+    prisma.keranjangItem.count({
+      where: { idPelanggan: user.idPelanggan },
     }),
     getSelectableVouchersForUser(user.idPelanggan),
   ]);
@@ -85,6 +88,7 @@ export default async function CheckoutPage() {
 
       <CheckoutClient
         initialCart={cartItems}
+        hasUnselectedCartItems={cartItems.length === 0 && totalCartCount > 0}
         selectableVouchers={selectableVouchers}
         customerName={user.namaLengkap}
         customerPhone={user.nomorTelepon}

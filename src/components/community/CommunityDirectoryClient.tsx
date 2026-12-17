@@ -155,8 +155,8 @@ export function CommunityDirectoryClient({
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-7">
-        <div>
+      <div className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm md:flex-row md:items-center md:p-7">
+        <div className="min-w-0 flex-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#9AD3DF]">
             Grup Obrolan Pemancing
           </span>
@@ -178,7 +178,7 @@ export function CommunityDirectoryClient({
             }
             setShowCreate((v) => !v);
           }}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F7941D] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#E0800E]"
+          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F7941D] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#E0800E] md:w-auto"
         >
           {showCreate ? (
             <>

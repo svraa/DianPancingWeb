@@ -122,8 +122,8 @@ export function AdminLaporanClient({
   return (
     <div className="space-y-6">
       {/* Header + Filter Periode */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#D4E4EC] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
-        <div>
+      <div className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-[#D4E4EC] bg-white p-6 shadow-xs md:flex-row md:items-center">
+        <div className="min-w-0 flex-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#0E6B7B]">
             Analitik Bisnis &amp; Ringkasan AI
           </span>

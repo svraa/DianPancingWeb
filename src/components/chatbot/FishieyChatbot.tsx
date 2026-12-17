@@ -133,12 +133,12 @@ export function FishieyChatbot() {
   }
 
   return (
-    <div className="fixed bottom-3 right-3 z-40 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] right-3.5 z-30 sm:bottom-6 sm:right-6">
       {!open ? (
         <div className="group relative flex flex-col items-end">
-          <div className="mb-2 hidden max-w-[220px] rounded-2xl border border-[#CBE0EA] bg-white/95 px-3.5 py-2 text-xs font-bold text-[#0B2A3C] shadow-lg backdrop-blur-sm transition duration-300 group-hover:-translate-y-0.5 sm:block">
+          <div className="pointer-events-none mb-2.5 hidden max-w-[260px] rounded-2xl border border-[#B9D9E6] bg-white/95 px-4 py-2 text-sm font-bold text-[#0B2A3C] shadow-lg backdrop-blur-sm transition duration-300 group-hover:-translate-y-0.5 sm:block">
             <span>Ada yang bisa Fishiey bantu?</span>
-            <span className="ml-1 inline-block h-2 w-2 rounded-full bg-[#F7941D] align-middle" />
+            <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#F7941D] align-middle" />
           </div>
 
           <button
@@ -146,25 +146,25 @@ export function FishieyChatbot() {
             onClick={() => setOpen(true)}
             aria-label="Buka chatbot Fishiey"
             title="Ada yang bisa Fishiey bantu?"
-            className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#0E6B7B]/40 bg-gradient-to-br from-[#EAF6FA] to-[#CBE9F4] p-1.5 shadow-xl transition hover:scale-105 focus:outline-none focus:ring-4 focus:ring-[#F7941D]/30 sm:h-16 sm:w-16 sm:p-2"
+            className="relative flex h-16 w-16 items-center justify-center rounded-full border-[2.5px] border-[#0E6B7B] bg-gradient-to-br from-[#F4FBFE] via-[#E1F3F9] to-[#BDE4F2] p-1 shadow-[0_10px_28px_rgba(11,42,60,0.28),0_2px_8px_rgba(14,107,123,0.22)] ring-2 ring-white/80 transition duration-200 hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_14px_32px_rgba(11,42,60,0.34)] active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-[#F7941D]/35 sm:h-[76px] sm:w-[76px] sm:p-1.5"
           >
             {/* Gelembung air kecil */}
             <span
               aria-hidden="true"
-              className="animate-bubble absolute -top-2 right-2 hidden h-2.5 w-2.5 rounded-full bg-[#64C4D8]/70 sm:block"
+              className="animate-bubble absolute -top-2 right-2 hidden h-2.5 w-2.5 rounded-full bg-[#64C4D8]/80 sm:block"
             />
             <span
               aria-hidden="true"
-              className="animate-bubble absolute -left-1 top-3 hidden h-2 w-2 rounded-full bg-[#0E6B7B]/45 sm:block"
+              className="animate-bubble absolute -left-1 top-3 hidden h-2 w-2 rounded-full bg-[#0E6B7B]/50 sm:block"
               style={{ animationDelay: "1.4s" }}
             />
-            <span className="animate-chibi-float block">
+            <span className="animate-chibi-float flex h-[54px] w-[54px] items-center justify-center sm:h-[64px] sm:w-[64px]">
               <Image
                 src="/images/cutey-fish.png"
                 alt="Fishiey Maskot Ikan Bertopi"
-                width={58}
-                height={36}
-                className="h-auto w-9 object-contain drop-shadow-sm sm:w-13"
+                width={64}
+                height={64}
+                className="h-full w-full object-contain drop-shadow-sm"
               />
             </span>
           </button>

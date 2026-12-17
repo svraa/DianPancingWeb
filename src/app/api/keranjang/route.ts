@@ -20,10 +20,9 @@ export async function GET() {
     orderBy: { updatedAt: "desc" },
   });
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.produk.harga * item.qty,
-    0
-  );
+  const subtotal = items
+    .filter((item) => item.dipilih)
+    .reduce((sum, item) => sum + item.produk.harga * item.qty, 0);
 
   return NextResponse.json({ items, subtotal });
 }
@@ -101,6 +100,7 @@ export async function POST(request: Request) {
           where: { idKeranjangItem: existing.idKeranjangItem },
           data: {
             qty: nextQty,
+            dipilih: true,
             ...(customInput !== undefined
               ? { custom: customInput || null }
               : {}),
@@ -116,6 +116,7 @@ export async function POST(request: Request) {
           idPelanggan: user.idPelanggan,
           idProduk,
           qty: nextQty,
+          dipilih: true,
           custom: customInput ? customInput : null,
         },
         include: { produk: true },
@@ -133,6 +134,74 @@ export async function POST(request: Request) {
     console.error("POST /api/keranjang error:", error);
     return NextResponse.json(
       { error: "Gagal menambahkan produk ke keranjang." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Silakan masuk terlebih dahulu." },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const body = await request.json();
+
+    if (typeof body?.selectAll === "boolean") {
+      await prisma.keranjangItem.updateMany({
+        where: { idPelanggan: user.idPelanggan },
+        data: { dipilih: body.selectAll },
+      });
+    } else if (Array.isArray(body?.selectedIds)) {
+      const selectedIds = body.selectedIds
+        .map((id: unknown) => String(id ?? "").trim())
+        .filter(Boolean);
+
+      await prisma.$transaction(async (tx) => {
+        await tx.keranjangItem.updateMany({
+          where: { idPelanggan: user.idPelanggan },
+          data: { dipilih: false },
+        });
+        if (selectedIds.length > 0) {
+          await tx.keranjangItem.updateMany({
+            where: {
+              idPelanggan: user.idPelanggan,
+              idKeranjangItem: { in: selectedIds },
+            },
+            data: { dipilih: true },
+          });
+        }
+      });
+    } else {
+      return NextResponse.json(
+        { error: "Permintaan pembaruan pilihan keranjang tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const items = await prisma.keranjangItem.findMany({
+      where: { idPelanggan: user.idPelanggan },
+      include: { produk: true },
+      orderBy: { updatedAt: "desc" },
+    });
+
+    const subtotal = items
+      .filter((item) => item.dipilih)
+      .reduce((sum, item) => sum + item.produk.harga * item.qty, 0);
+
+    return NextResponse.json({
+      message: "Pilihan produk di keranjang diperbarui.",
+      items,
+      subtotal,
+    });
+  } catch (error) {
+    console.error("PATCH /api/keranjang error:", error);
+    return NextResponse.json(
+      { error: "Gagal memperbarui pilihan keranjang." },
       { status: 500 }
     );
   }

@@ -83,8 +83,8 @@ export default async function ProdukCatalogPage({
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
       {/* Header Katalog */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-8">
-        <div>
+      <div className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-[#0B2A3C] p-6 text-white shadow-sm md:flex-row md:items-center md:p-8">
+        <div className="min-w-0 flex-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#9AD3DF]">
             Katalog Toko Solo
           </span>

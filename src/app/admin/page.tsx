@@ -49,8 +49,8 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D4E4EC] bg-white p-5 shadow-xs sm:p-6">
-        <div className="min-w-0">
+      <div className="flex flex-col items-start justify-between gap-4 overflow-hidden rounded-2xl border border-[#D4E4EC] bg-white p-5 shadow-xs md:flex-row md:items-center md:p-6">
+        <div className="min-w-0 flex-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#0E6B7B]">
             Ringkasan Operasional
           </span>
@@ -64,7 +64,7 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/laporan"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#F7941D] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#E0800E]"
+          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#F7941D] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#E0800E] md:w-auto"
         >
           <Sparkles className="h-4 w-4" />
           Buka Laporan AI

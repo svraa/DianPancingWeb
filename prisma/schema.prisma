@@ -304,6 +304,7 @@ model KeranjangItem {
   idPelanggan     String
   idProduk        String
   qty             Int      @default(1)
+  dipilih         Boolean  @default(true)
   custom          String?
   updatedAt       DateTime @updatedAt
 

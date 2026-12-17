@@ -87,6 +87,9 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
     }
   }
 
+  const cartCount = user?.cartCount ?? 0;
+  const cartBadgeLabel = cartCount > 9 ? "9+" : String(cartCount);
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0B2A3C] text-white shadow-md">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
@@ -145,7 +148,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
         </form>
 
         {/* Right Actions */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Chat Community Icon */}
           <Link
             href="/community/chat"
@@ -163,8 +166,8 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
           {/* Keranjang Icon + Badge */}
           <Link
             href="/keranjang"
-            title="Keranjang Belanja"
-            aria-label="Keranjang Belanja"
+            title={`Keranjang Belanja (${cartCount} item)`}
+            aria-label={`Keranjang Belanja (${cartCount} item)`}
             className={`relative flex h-11 w-11 items-center justify-center rounded-xl transition ${
               isActive("/keranjang")
                 ? "bg-[#0E6B7B] text-white"
@@ -172,8 +175,11 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             }`}
           >
             <ShoppingCart className="h-5 w-5" />
-            <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F7941D] px-1 text-[11px] font-bold text-white shadow">
-              {user?.cartCount ?? 0}
+            <span
+              data-testid="cart-badge"
+              className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#F7941D] px-1 text-[10px] font-extrabold leading-none text-white shadow-sm ring-2 ring-[#0B2A3C]"
+            >
+              {cartBadgeLabel}
             </span>
           </Link>
 

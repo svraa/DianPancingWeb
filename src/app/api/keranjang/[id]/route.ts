@@ -32,6 +32,8 @@ export async function PATCH(
 
     const qty =
       body?.qty !== undefined ? Number(body.qty) : existing.qty;
+    const dipilih =
+      typeof body?.dipilih === "boolean" ? body.dipilih : existing.dipilih;
     const custom =
       typeof body?.custom === "string"
         ? body.custom.trim() || null
@@ -55,7 +57,7 @@ export async function PATCH(
 
     const updated = await prisma.keranjangItem.update({
       where: { idKeranjangItem: id },
-      data: { qty, custom },
+      data: { qty, dipilih, custom },
       include: { produk: true },
     });
 

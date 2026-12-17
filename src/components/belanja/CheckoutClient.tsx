@@ -39,12 +39,14 @@ import type { CartItemView } from "@/components/belanja/KeranjangClient";
 
 export function CheckoutClient({
   initialCart,
+  hasUnselectedCartItems = false,
   selectableVouchers,
   customerName,
   customerPhone,
   affiliateMap = {},
 }: {
   initialCart: CartItemView[];
+  hasUnselectedCartItems?: boolean;
   selectableVouchers: SelectableVoucherItem[];
   customerName: string;
   customerPhone: string;
@@ -244,6 +246,7 @@ export function CheckoutClient({
         body: JSON.stringify({
           alamatPengiriman: alamat.trim(),
           selectedVouchers: selectedVouchersPayload,
+          selectedCartItemIds: cart.map((item) => item.idKeranjangItem),
         }),
       });
       const data = await res.json();
@@ -267,16 +270,22 @@ export function CheckoutClient({
       <div className="rounded-2xl border border-[#D4E4EC] bg-white p-10 text-center shadow-sm">
         <ShoppingCart className="mx-auto h-12 w-12 text-slate-300" />
         <h2 className="mt-4 text-xl font-extrabold text-[#0B2A3C]">
-          Tidak Ada Barang untuk Checkout
+          {hasUnselectedCartItems
+            ? "Belum Ada Produk yang Dipilih untuk Checkout"
+            : "Tidak Ada Barang untuk Checkout"}
         </h2>
         <p className="mt-1.5 text-sm text-slate-600">
-          Tambahkan produk pancing ke keranjang terlebih dahulu sebelum melakukan checkout.
+          {hasUnselectedCartItems
+            ? "Centang minimal satu produk di halaman Keranjang Belanja sebelum melanjutkan ke checkout."
+            : "Tambahkan produk pancing ke keranjang terlebih dahulu sebelum melakukan checkout."}
         </p>
         <Link
-          href="/produk"
+          href={hasUnselectedCartItems ? "/keranjang" : "/produk"}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#F7941D] px-6 py-3 text-sm font-bold text-white hover:bg-[#E0800E]"
         >
-          Ke Katalog Produk
+          {hasUnselectedCartItems
+            ? "Kembali ke Keranjang"
+            : "Ke Katalog Produk"}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
